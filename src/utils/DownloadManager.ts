@@ -251,7 +251,8 @@ const startDownload = async (task: DownloadTask) => {
       fromUrl: result.url,
       toFile: localPath,
       headers,
-      progressDivider: 1,
+      progressDivider: 0,
+      progressInterval: 500,
       progress: (res) => {
         const currentTask = getTask(task.id)
         if (!currentTask || currentTask.status !== 'downloading') return
