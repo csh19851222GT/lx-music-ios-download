@@ -151,7 +151,8 @@ const DownloadScreen: React.FC<Props> = ({ componentId }) => {
       `确定删除「${task.musicInfo.name}」？`,
       [
         { text: '取消', style: 'cancel' },
-        { text: '删除', style: 'destructive', onPress: () => DownloadManager.removeTask(task.id) },
+        { text: '仅删记录', onPress: () => DownloadManager.removeTask(task.id) },
+        { text: '记录和文件一起删', style: 'destructive', onPress: () => DownloadManager.removeTask(task.id, true) },
       ]
     )
   }
