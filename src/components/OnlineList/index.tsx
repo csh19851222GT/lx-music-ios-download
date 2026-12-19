@@ -65,16 +65,45 @@ export default forwardRef<OnlineListType, OnlineListProps>(({
     listRef.current?.setIsMultiSelectMode(false)
     setSelectedCount(0)
   }
+  const qualityLabels: Record<string, string> = {
+    '128k': '128k MP3',
+    '192k': '192k',
+    '320k': '320k MP3',
+    flac: 'FLAC 无损',
+    flac24bit: 'FLAC 24bit',
+    ape: 'APE 无损',
+    wav: 'WAV 无损',
+  }
   const handleDownload = (info: SelectInfo) => {
-    DownloadManager.addDownload(info.musicInfo)
-    Alert.alert('下载', `已添加「${info.musicInfo.name}」到下载队列`)
+    const qualitys = info.musicInfo.meta.qualitys?.length
+      ? info.musicInfo.meta.qualitys
+      : [{ type: '128k' as LX.Quality, size: null }, { type: '320k' as LX.Quality, size: null }, { type: 'flac' as LX.Quality, size: null }, { type: 'flac24bit' as LX.Quality, size: null }]
+    Alert.alert('选择下载音质', info.musicInfo.name, [
+      ...qualitys.map(q => ({
+        text: `${qualityLabels[q.type] || q.type}${q.size ? ` (${q.size})` : ''}`,
+        onPress: () => {
+          DownloadManager.addDownload(info.musicInfo, q.type)
+          Alert.alert('下载', `已添加「${info.musicInfo.name}」(${qualityLabels[q.type] || q.type}) 到下载队列`)
+        },
+      })),
+      { text: '取消', style: 'cancel' as const },
+    ])
   }
   const handleMultiDownload = () => {
     const selectedList = listRef.current?.getSelectedList() || []
     if (selectedList.length === 0) return
-    DownloadManager.addDownloads(selectedList)
-    Alert.alert('下载', `已添加 ${selectedList.length} 首歌曲到下载队列`)
-    hancelExitSelect()
+    const allQualitys: LX.Quality[] = ['128k', '320k', 'flac', 'flac24bit']
+    Alert.alert('选择下载音质', `共 ${selectedList.length} 首歌曲`, [
+      ...allQualitys.map(q => ({
+        text: qualityLabels[q],
+        onPress: () => {
+          DownloadManager.addDownloads(selectedList, q)
+          Alert.alert('下载', `已添加 ${selectedList.length} 首歌曲 (${qualityLabels[q]}) 到下载队列`)
+          hancelExitSelect()
+        },
+      })),
+      { text: '取消', style: 'cancel' as const },
+    ])
   }
 
   const showMenu = (musicInfo: LX.Music.MusicInfoOnline, index: number, position: Position) => {
