@@ -69,7 +69,7 @@ const DownloadScreen: React.FC<Props> = ({ componentId }) => {
     switch (task.status) {
       case 'waiting': return '等待中'
       case 'preparing': return '获取链接中...'
-      case 'downloading': return `下载中 ${(task.progress * 100).toFixed(1)}%`
+      case 'downloading': return task.totalBytes > 0 ? `下载中 ${(task.progress * 100).toFixed(1)}%` : `下载中 ${(task.downloadedBytes / 1024 / 1024).toFixed(1)} MB`
       case 'paused': return '已暂停'
       case 'completed': return '已完成'
       case 'failed': return task.errorMessage || '下载失败'
